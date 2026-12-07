@@ -22,6 +22,12 @@ services:
       - proxy_network
     environment:
       - SYNTROPY_MODE=production
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
 
   console:
     build: .
@@ -52,7 +58,7 @@ services:
     restart: no
 
   proxy:
-    image: caddy:2
+    build: config/caddy
     depends_on:
       - app_server
     restart: unless-stopped
@@ -61,11 +67,17 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./config/Caddyfile:/etc/caddy/Caddyfile
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
       - ./storage/caddy/data:/data
       - ./storage/caddy/config:/config
     networks:
       - proxy_network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
 
 networks:
   proxy_network:

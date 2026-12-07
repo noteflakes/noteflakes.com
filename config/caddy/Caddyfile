@@ -1,0 +1,44 @@
+{
+  # layer4 is a Caddy *app*, not an HTTP directive, so it is configured inside
+  # the global options block (not via `order`, and not as a site block).
+  #
+  # Disabled: this needs decisions before it can work -- port 1965 is not
+  # published in docker-compose.yml, there is no agate service to proxy to, and
+  # gemini.example.com is still a placeholder domain.
+  #
+  # layer4 {
+  #   tcp/:1965 {
+  #     @gemini tls sni gemini.example.com
+  #     route @gemini {
+  #       # terminate TLS using the cert Caddy manages for the SNI name
+  #       tls
+  #       proxy tcp/localhost:1966
+  #     }
+  #   }
+  # }
+}
+
+# Encoding preference is implied by definition order (Caddy >= 2.4), so zstd is
+# preferred, then brotli, then gzip. br is pinned to quality 6: the pure-Go
+# encoder makes q6 cheap (~1.5x the cost of q4 on this site's payloads), and it
+# matches the quality the previous cgo module used by default. Without an
+# explicit level, ueffel/caddy-brotli defaults to 4.
+(compression) {
+  encode {
+    zstd
+    br 6
+    gzip
+  }
+}
+
+localhost {
+  reverse_proxy app_server:1234
+  tls internal
+  import compression
+}
+
+noteflakes.com, papercraft.noteflakes.com, papercraft-minitalk.noteflakes.com, tolkora.net {
+  reverse_proxy app_server:1234
+  import compression
+}
+
