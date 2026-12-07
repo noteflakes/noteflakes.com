@@ -37,7 +37,7 @@ localhost {
   import compression
 }
 
-* {
+noteflakes.com, papercraft.noteflakes.com, papercraft-minitalk.noteflakes.com, tolkora.net {
   reverse_proxy app_server:1234
   import compression
 }
